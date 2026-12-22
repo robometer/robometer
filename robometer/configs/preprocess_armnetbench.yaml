@@ -1,0 +1,11 @@
+# Single-arm ArmnetBench only. Keep the registered dataset key for existing caches.
+train_datasets:
+  - "villekuosmanen/armnetbench_robometer_v01"
+train_subsets:
+  - ["so101"]
+eval_datasets: []
+eval_subsets: []
+
+max_frames_for_preprocessing: 32
+num_threads: 4
+precompute_embeddings: false
