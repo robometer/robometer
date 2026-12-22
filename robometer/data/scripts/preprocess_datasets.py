@@ -13,6 +13,7 @@ import os
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import quote
 
 import numpy as np
 import decord  # type: ignore
@@ -72,6 +73,11 @@ filters = {
     "anqil/rh20t_subset_rfm/rh20t_human": lambda x: x["frames_shape"][0] < 16,  # some episodes are too short
     "anqil/rh20t_subset_rfm/rh20t_robot": lambda x: x["frames_shape"][0] < 16,  # some episodes are too short
 }
+
+
+def _cache_file_id(example_id: str) -> str:
+    """Keep IDs like ArmnetBench's task/episode/camera in one filename component."""
+    return quote(str(example_id), safe="")
 
 
 @dataclass
@@ -334,7 +340,7 @@ class DatasetPreprocessor:
         text_embedding = self._compute_text_embeddings(task_text)
 
         # Save embeddings
-        embeddings_filename = f"trajectory_{idx:06d}_{example_id}_embeddings.pt"
+        embeddings_filename = f"trajectory_{idx:06d}_{_cache_file_id(example_id)}_embeddings.pt"
         embeddings_filepath = os.path.join(embeddings_dir, embeddings_filename)
         self._save_embeddings(video_embeddings, text_embedding, embeddings_filepath)
 
@@ -411,7 +417,7 @@ class DatasetPreprocessor:
                 return {"frames": None, "frames_processed": False}
 
             # Save frames as npz file
-            frames_filename = f"trajectory_{example['id']}.npz"
+            frames_filename = f"trajectory_{_cache_file_id(example['id'])}.npz"
             frames_filepath = os.path.join(frames_dir, frames_filename)
 
             # Store file path and metadata in dataset (not the actual frames)
@@ -629,7 +635,7 @@ class DatasetPreprocessor:
                 return idx, None, None, None, None, None
 
             # Save frames as npz file
-            frames_filename = f"trajectory_{example['id']}.npz"
+            frames_filename = f"trajectory_{_cache_file_id(example['id'])}.npz"
             frames_filepath = os.path.join(frames_dir, frames_filename)
             np.savez_compressed(
                 frames_filepath,
